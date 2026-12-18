@@ -1,44 +1,41 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 
-function Navbar() {
-    return ( 
-        <nav className="navbar navbar-expand-lg bg-body-tertiary fixed-top border-bottom">
-            <div className="container">
-                <Link className="navbar-brand " to="/"><img src='media/logo.svg' alt='zerodha' style={{width:"25%"}} /></Link>
-                <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarTogglerDemo02" aria-controls="navbarTogglerDemo02" aria-expanded="false" aria-label="Toggle navigation">
-                <span className="navbar-toggler-icon"></span>
-                </button>
-                <div className="collapse navbar-collapse " id="navbarTogglerDemo02">
-                
-
-                <form className="d-flex my-lg-0 nav-form mb-5" role="search">
-                <ul className="navbar-nav me-auto mb-2 ">
-                    <li className="nav-item">
-                    <Link className="nav-link active" aria-current="page" to="/signup">Signup</Link>
-                    </li>
-                    <li className="nav-item">
-                    <Link className="nav-link active" to="/about">About</Link>
-                    </li>
-                    <li className="nav-item">
-                    <Link className="nav-link active" to="/product">Products</Link>
-                    </li>
-                    <li className="nav-item">
-                    <Link className="nav-link active" to="/pricing">Pricing</Link>
-                    </li>
-                    <li className="nav-item">
-                    <Link className="nav-link active" to="/support">Support</Link>
-                    </li>
-                    <li className="nav-item">
-                    <a className="nav-link active" href=''><i class="fa-solid fa-bars burger"></i></a>
-                    </li>
-                </ul>
-                </form>
-
-                </div>
-            </div>
-        </nav>
-    );
+export function Brand() {
+  return <Link className="brand" to="/"><img src="/mark.svg" width="35" height="35" alt="" />TradeNox</Link>;
 }
 
-export default Navbar;
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
+  const location = useLocation();
+  useEffect(() => { setOpen(false); }, [location]);
+
+  return <header onKeyDown={(event) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      toggle.current.focus();
+    }
+  }} onBlur={(event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+  }}>
+    <a className="skip" href="#main">Skip to content</a>
+    <div className="wrap topbar">
+      <Brand />
+      <button className="toggle" ref={toggle} onClick={() => setOpen(!open)}
+        aria-expanded={open} aria-controls="navigation" aria-label={open ? "Close navigation" : "Open navigation"}>
+        <svg width="24" height="24" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+          <path d={open ? "M5 5L19 19 M5 19L19 5" : "M3 5H21 M3 12H21 M3 19H21"} />
+        </svg>
+      </button>
+      <nav id="navigation" aria-label="Main" className={open ? "open" : ""}>
+        <NavLink to="/about">About</NavLink>
+        <NavLink to="/product">Products</NavLink>
+        <NavLink to="/pricing">Pricing</NavLink>
+        <NavLink to="/support">Support</NavLink>
+        <NavLink className="login" to="/login">Sign in</NavLink>
+        <NavLink className="button" to="/signup">Sign up free</NavLink>
+      </nav>
+    </div>
+  </header>;
+}
