@@ -1,86 +1,53 @@
-require('dotenv').config({ quiet: true });
+require("dotenv").config({ quiet: true });
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const cookieParser = require("cookie-parser");
+const { origins, tokenKey } = require("./config");
+const { requireUser } = require("./middleware/AuthMiddleware");
+const { HoldingModel } = require("./models/HoldingModel");
+const { OrderModel } = require("./models/OrderModel");
 
-const express = require('express');
 const app = express();
-const mongoose = require('mongoose');
-const bodyparser = require('body-parser');
-const cors = require('cors');
-
-// User Authentication
-const cookieParser = require('cookie-parser');
-const authRoute = require("./Routes/AuthRoute");
-// User Authentication
-
-const { HoldingModel } = require('./models/HoldingModel');
-const { PositionModel } = require('./models/PosititonModel');
-const { OrderModel } = require('./models/OrderModel');
-
-const PORT = process.env.PORT || "3000";
-const uri = process.env.MONGO_URL;
-
-app.use(cors({
-    origin: ["https://trading-dashboard-khaki-eight.vercel.app", "https://trading-platform-ten.vercel.app"],
-    credentials: true
-}));
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  const origin = req.get("Origin");
+  if (origin && !origins.includes(origin)) {
+    return res.status(403).json({ message: "Origin not allowed." });
+  }
+  next();
+});
+app.use(cors({ origin: origins, credentials: true }));
 app.use(cookieParser());
-app.use(bodyparser.json());
-app.use("/", authRoute);
+app.use(express.json({ limit: "8kb" }));
+app.get("/", (req, res) => res.send("TradeNox API"));
+app.use(require("./Routes/AuthRoute"));
+app.use(requireUser, require("./Routes/TradingRoute"));
 
-
-app.get("/allOrders", async(req,res)=>{
-    let allOrders = await OrderModel.find({});
-    res.json(allOrders);
-})
-
-app.get("/allHoldings", async(req, res)=>{
-    let allHoldings = await HoldingModel.find({});;
-    res.json(allHoldings);
+app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
+  if (err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ message: "Invalid request." });
+  }
+  console.error("API request failed", err.name, err.code);
+  res.status(500).json({ message: "Service unavailable. Please try again." });
 });
 
-app.get("/allPositions", async(req, res)=>{
-    let allPositions = await PositionModel.find({});;
-    res.json(allPositions);
-});
+async function start() {
+  const uri = process.env.MONGO_URL || process.env.MONGO_URI;
+  if (!uri || !tokenKey) throw new Error("Configure MONGO_URL and TOKEN_KEY before starting.");
+  await mongoose.connect(uri);
+  // Enforce account and idempotency indexes before accepting orders.
+  await Promise.all([HoldingModel.init(), OrderModel.init(), require("./models/UserModel").init()]);
+  app.listen(process.env.PORT || 5000, () => console.log("TradeNox API ready"));
+}
 
-app.get("/getQty/:name", async(req,res)=>{
-    const stockname = req.params.name;
+if (require.main === module) {
+  start().catch((error) => {
+    console.error("Could not start API:", error.name, error.code || "Check configuration and database access.");
+    process.exit(1);
+  });
+}
 
-    const orders = await OrderModel.find({name:stockname});
-    let totalQty = 0;
-    orders.forEach(order => {
-        if (order.mode === "BUY") {
-            totalQty += order.qty;
-        } else if (order.mode === "SELL") {
-            totalQty -= order.qty;
-        }
-    });
-    res.json({ qty:totalQty });
-});
-
-app.post("/newOrder", async(req, res)=>{
-    let newOrder = new OrderModel({
-        name: req.body.name,
-        qty: req.body.qty,
-        price: req.body.price,
-        mode: req.body.mode,
-    });
-    newOrder.save();
-
-    res.send("Order placed!");
-});
-
-app.get("/verify", (req, res) => {
-  res.json({ status: true, user: "TestUser" });
-});
-
-
-app.get("/", (req,res)=>{
-    res.send("Heyy!");
-});
-
-app.listen(PORT, ()=>{
-    console.log("Request received");
-    mongoose.connect(uri)
-    .then(() => console.log('Connected!'))
-    .catch(()=> console.log('not connected to db'));
-});
+module.exports = app;
