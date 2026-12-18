@@ -1,98 +1,45 @@
-import React, {useState, useEffect} from 'react';
-import axios from "axios";
-import { VerticalGraph } from './VerticalGraph';
+import { change, money, tone } from "../portfolio";
+import { Metrics } from "./Summary";
+import { VerticalGraph } from "./VerticalGraph";
 
-// import { holdings } from "../data/data";
-
-function Holdings() {
-
-    const [allHoldings, setAllHoldings] = useState([]);
-
-    useEffect(()=>{
-        axios.get("https://backend-8k3f.onrender.com/allHoldings").then((res)=>{
-            console.log(res.data);
-            setAllHoldings(res.data);
-        }).catch((err)=>{console.log("OOPS! Error")});
-    }, []);
-
-    // Data for vertical graph
-    const labels = allHoldings.map((subArray)=> subArray["name"] );
-    const data = {
-        labels,
-        datasets: [
-            {
-                label: "Stock Price",
-                data: allHoldings.map((stock) => stock.price ),
-                backgroundColor: 'rgba(255, 99, 132, 0.5)',
-            },
-            
-        ],
-    };
-
-    return (
-        <div className='holding-cont'>
-            <h3 className='title'>Holdings ({allHoldings.length}) </h3>
-
-            <div className='order-table'>
-                <table>
-                    <thead>
-                    <tr>
-                        <th>Instruction</th>
-                        <th>Qty.</th>
-                        <th>Avg. Cost</th>
-                        <th>LTP</th>
-                        <th>Cur. val</th>
-                        <th>P&L</th>
-                        <th>Net chg.</th>
-                        <th>Day chg.</th>
-                    </tr>
-                    </thead>
-
-                    <tbody>
-                    {allHoldings.map((stock,index)=>{
-                        const curValue = stock.price * stock.qty;
-                        const isProfit = curValue - stock.avg * stock.qty >=0;
-                        const profClass = isProfit ? "profit" : "loss";
-                        const dayClass = stock.isLoss ? "loss" : "profit";
-
-                        return (
-                            <tr key={index} className='item'>
-                                <td>{stock.name}</td>
-                                <td>{stock.qty}</td>
-                                <td>{stock.avg}</td>
-                                <td>{stock.price.toFixed(2)}</td>
-                                <td>{curValue.toFixed(2)}</td>
-                                <td className={profClass}>{(curValue-stock.avg * stock.qty).toFixed(2)}</td>
-                                <td className={profClass}>{stock.net}</td>                                
-                                <td className={dayClass}>{stock.day}</td>                                
-                            </tr>
-                        )
-
-                    })}
-                    </tbody>                   
-
-                </table>
-            </div>
-
-            <div className='row holdings-profile'>
-                <div className='col'>
-                    <h5>29,875.<small>55</small></h5>
-                    <p>Total investment</p>
-                </div>
-                <div className='col'>
-                    <h5>31,428.<small>95</small></h5>
-                    <p>Current value</p>
-                </div>
-                <div className='col'>
-                    <h5 className='profit'>1,555.40 (+5.20%)</h5>
-                    <p>P&L</p>
-                </div>
-            </div>
-            
-            { <VerticalGraph data={data} /> }
-
-        </div>
-    );
+export function StockTable({ stocks, onTrade }) {
+  return <div className="table-wrap instruments" role="region" aria-label="Portfolio details" tabIndex="0">
+    <table>
+      <thead><tr>
+        <th>Symbol</th>{!onTrade && <th>Product</th>}<th>Qty</th><th>Avg. cost</th><th>Price</th>
+        <th>Value</th><th>P&amp;L</th><th>Net</th><th>Day</th>{onTrade && <th>Trade</th>}
+      </tr></thead>
+      <tbody>{stocks.map((stock) =>
+        <tr key={stock._id || stock.name}>
+          <th scope="row">{stock.name}</th>{!onTrade && <td data-label="Product">{stock.product}</td>}
+          <td data-label="Qty">{stock.qty}</td><td data-label="Avg. cost">{money(stock.avg)}</td><td data-label="Price">{money(stock.price)}</td>
+          <td data-label="Value">{money(stock.value / 100)}</td><td data-label="P&L" className={tone(stock.profit)}>{money(stock.profit / 100)}</td>
+          <td data-label="Net" className={tone(stock.net)}>{change(stock.net)}</td>
+          <td data-label="Day" className={tone(stock.day)}>{change(stock.day)}</td>
+          {onTrade && <td className="stock-action"><button className="sell" aria-label={"Sell " + stock.name}
+            onClick={() => onTrade({ mode: "SELL", stock })}>Sell</button></td>}
+        </tr>)}</tbody>
+    </table>
+  </div>;
 }
 
-export default Holdings;
+export default function Holdings({ summary, onTrade }) {
+  const { stocks } = summary;
+  return <>
+    <h1>Holdings ({stocks.length})</h1>
+    <Metrics summary={summary} />
+    {stocks.length ? <>
+      <StockTable stocks={stocks} onTrade={onTrade} />
+      <section className="panel">
+        <h2>Profit and loss by symbol</h2>
+        <div className="bars">
+          <VerticalGraph data={{
+            labels: stocks.map((s) => s.name),
+            datasets: [{ label: "P&L (₹)", data: stocks.map((s) => s.profit / 100),
+              backgroundColor: stocks.map((s) => s.profit < 0 ? "#ce4757" : "#11967d") }],
+          }} />
+        </div>
+      </section>
+    </> : <p>No holdings yet. Buy a symbol from the watchlist to get started.</p>}
+  </>;
+}
