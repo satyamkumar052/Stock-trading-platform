@@ -1,85 +1,18 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import { money } from "../portfolio";
 
-
-
-function Funds() {
-    return (
-        <>
-            <div className='funds'>
-                <p>Instant, zero-cost fund transfers with UPI</p>
-                <Link className='btn btn-primary'>Add funds</Link>
-                <Link className='btn btn-primary'>Withdraw</Link>
-            </div>
-
-            <div className='row funds-table'>
-                <div className='col'><p>Equity</p></div>
-
-                <div className='table'>
-                    <div className='data1'>
-                        <p>Available margin</p>
-                        <p>4,043.10</p>
-                    </div>
-                    <div className='data1'>
-                        <p>Used margin</p>
-                        <p>3,757.30</p>
-                    </div>
-                    <div className='data1'>
-                        <p>Available cash</p>
-                        <p>4,043.10</p>
-                    </div><hr />
-                    <div className="data1">
-                        <p>Opening Balance</p>
-                        <p>4,043.10</p>
-                    </div>
-                    <div className="data1">
-                        <p>Opening Balance</p>
-                        <p>3736.40</p>
-                    </div>
-                    <div className="data1">
-                        <p>Payin</p>
-                        <p>4064.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>SPAN</p>
-                        <p>0.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>Delivery margin</p>
-                        <p>0.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>Exposure</p>
-                        <p>0.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>Options premium</p>
-                        <p>0.00</p>
-                    </div>
-                        <hr />
-                    <div className="data1">
-                        <p>Collateral (Liquid funds)</p>
-                        <p>0.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>Collateral (Equity)</p>
-                        <p>0.00</p>
-                    </div>
-                    <div className="data1">
-                        <p>Total Collateral</p>
-                        <p>0.00</p>
-                    </div>
-                </div>
-                <div className="col">
-                    <div className="commodity">
-                        <p>You don't have a commodity account</p>
-                        <Link className="btn btn-primary">Open Account</Link>
-                    </div>
-                </div>
-            </div>
-
-        </>
-    );
+export default function Funds({ summary }) {
+  const sorted = [...summary.stocks].sort((a, b) => b.cost - a.cost);
+  return <>
+    <h1>Funds</h1>
+    <p>Paper trading uses simulated funds. Deposits and withdrawals are unavailable.</p>
+    <section className="panel">
+      <div className="section-title"><h2>Capital invested</h2><strong>{money(summary.cost / 100)}</strong></div>
+      <ul>{sorted.map((stock) => <li className="fund" key={stock.name}>
+        <div className="section-title"><strong>{stock.name}</strong>{money(stock.cost / 100)}</div>
+        <progress aria-label={stock.name + " share of investment"} max={summary.cost || 1} value={stock.cost} />
+      </li>)}</ul>
+      <Link to="/holdings">View holdings →</Link>
+    </section>
+  </>;
 }
-
-export default Funds;

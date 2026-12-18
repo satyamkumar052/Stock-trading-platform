@@ -1,58 +1,33 @@
-import React, {useState, useEffect} from 'react';
-import axios from 'axios';
+import { useEffect, useState } from "react";
+import { api } from "../api";
+import { positions } from "../data/data";
+import { portfolio } from "../portfolio";
+import { StockTable } from "./Holdings";
 
-// import { positions } from "../data/data";
+export default function Positions({ demo }) {
+  const [rows, setRows] = useState(demo ? positions : null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
-function Positions() {
+  useEffect(() => {
+    if (demo) return;
+    const controller = new AbortController();
+    api.get("/allPositions", { signal: controller.signal }).then(({ data }) => {
+      if (!Array.isArray(data)) throw new Error();
+      setRows(data);
+    }).catch(() => {
+      if (!controller.signal.aborted) setFailed(true);
+    });
+    return () => controller.abort();
+  }, [demo, attempt]);
 
-    const [allPositions, setAllPositions]= useState([]);
-
-    useEffect(()=>{
-        axios.get("https://backend-8k3f.onrender.com/allPositions").then((res)=>{
-            setAllPositions(res.data);
-        });
-    },[]);
-    
-    return (
-        <div className='holding-cont'>
-            <h3 className='title'>Positions ({allPositions.length})</h3>
-
-            <div className='order-table'>
-                <table>
-                    <tr>
-                        <th>Product</th>
-                        <th>Instrument</th>
-                        <th>Qty.</th>
-                        <th>Avg.</th>
-                        <th>LTP</th>
-                        <th>P&L</th>
-                        <th>Chg.</th>
-                    </tr>
-
-                    {allPositions.map((stock,index)=>{
-                        const curValue = stock.price * stock.qty;
-                        const isProfit = curValue - stock.avg * stock.qty >=0;
-                        const profClass = isProfit ? "profit" : "loss";
-                        const dayClass = stock.isLoss ? "loss" : "profit";
-
-                        return (
-                            <tr key={index} className='item'>
-                                <td>{stock.product}</td>
-                                <td>{stock.name}</td>
-                                <td>{stock.qty}</td>
-                                <td>{stock.avg}</td>
-                                <td>{stock.price.toFixed(2)}</td>
-                                <td className={profClass}>{(curValue-stock.avg * stock.qty).toFixed(2)}</td>
-                                <td className={dayClass}>{stock.day}</td>
-                            </tr>
-                        )
-
-                    })}
-
-                </table>
-            </div>
-        </div>
-    );
+  return <>
+    <h1>Positions</h1>
+    {failed ? <p role="alert">Couldn’t load positions. <button onClick={() => {
+      setFailed(false);
+      setAttempt(attempt + 1);
+    }}>Retry</button></p> : !rows ? <p role="status">Loading positions…</p> :
+      rows.length ? <StockTable stocks={portfolio(rows).stocks} /> :
+      <p>No open positions. Your paper trades appear in Holdings.</p>}
+  </>;
 }
-
-export default Positions;
