@@ -1,26 +1,34 @@
-import React from 'react';
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import Menu from "./Menu";
+import { api, platform } from "../api";
 
-function TopBar() {
-    return (
-        <div className='Topbar-container'>
-            <div className='indices-container'>
-                <div className='nifty'>
-                    <p className='index'>NIFTY 50</p>
-                    <p className='index-points'>{100.2}</p>
-                    <p className='percent'></p>
-                </div>
-                <div className='sensex'>
-                    <p className='index'>SENSEX</p>
-                    <p className='index-points'>{100.2}</p>
-                    <p className='percent'></p>
-                </div>
-            </div>
+export default function TopBar({ account }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
 
-            <Menu />
+  async function logout() {
+    setBusy(true);
+    setError(false);
+    try {
+      await api.post("/logout");
+      window.location.replace(platform + "/login");
+    } catch {
+      setError(true);
+      setBusy(false);
+    }
+  }
 
-        </div>
-    );
+  return <header>
+    <div className="topbar">
+      <Link className="brand" to="/"><img src="/mark.svg" alt="" />TradeNox</Link>
+      <Menu />
+      <div className="account">
+        <span>{account.demo ? "Guest" : "Paper trading"}</span>
+        {account.demo ? <a href={platform + "/login"}>Sign in</a> :
+          <button onClick={logout} disabled={busy}>{busy ? "Signing out…" : "Sign out"}</button>}
+      </div>
+    </div>
+    {error && <p className="error" role="alert">Sign out failed. Please retry.</p>}
+  </header>;
 }
-
-export default TopBar;
