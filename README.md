@@ -2,6 +2,11 @@
 
 A full-stack stock trading platform that allows users to execute buy/sell trades, monitor real-time market data through interactive charts, and track all orders in one unified dashboard with secure authentication.
 
+## 🌐 Live Links
+
+- [Stock Trading Platform](https://trading-platform-ten.vercel.app)
+- [Trading Dashboard](https://trading-dashboard-khaki-eight.vercel.app)
+
 ---
 
 ## 🚀 Features
