@@ -1,30 +1,31 @@
-import React from 'react';
-import Hero from './Hero';
-import LeftSection from './LeftSection';
-import RightSection from './RightSection';
-import Universe from './Universe';
+import { dashboard } from "../../config";
+import OpenAccount from "../OpenAccount";
+import Universe from "./Universe";
 
+const products = [
+  ["Kite", "kite.png", "A trading interface for following instruments, viewing charts and placing orders.", "https://kite.zerodha.com/"],
+  ["Console", "console.png", "A dashboard for reviewing trades, investment reports and portfolio performance.", "https://console.zerodha.com/"],
+  ["Coin", "coin.png", "A mutual fund platform for browsing investments and managing a portfolio.", "https://coin.zerodha.com/"],
+  ["Kite Connect API", "apis.svg", "Developer tools for building trading and investment applications.", "https://kite.trade/"],
+  ["Varsity", "varsity.png", "Stock market lessons and reading materials for learners at different levels.", "https://zerodha.com/varsity/"],
+];
 
-function ProductPage() {
-    return ( 
-        <>
-        <Hero/>
-        <LeftSection imageUrl="media/kite.png" productName="Kite" productDescription="Our ultra-fast flagship trading platform with streaming market data, advanced charts, an elegant UI, and more. Enjoy the Kite experience seamlessly on your Android and iOS devices." tryDemo="#" learnMore="#" googlePlay="#" appStore="#" />
-
-        <RightSection imageUrl="media/console.png" productName="Console" productDescription="The central dashboard for your Zerodha account. Gain insights into your trades and investments with in-depth reports and visualisations." learnMore="Learn more" />
-
-        <LeftSection imageUrl="media/coin.png" productName="Coin" productDescription="Buy direct mutual funds online, commission-free, delivered directly to your Demat account. Enjoy the investment experience on your Android and iOS devices." tryDemo="#" googlePlay="#" appStore="#" />
-
-        <RightSection imageUrl="media/apis.svg" productName="Kite Connect API" productDescription="Build powerful trading platforms and experiences with our super simple HTTP/JSON APIs. If you are a startup, build your investment app and showcase it to our clientbase." learnMore="Kite Connect" />
-
-        <LeftSection imageUrl="media/varsity.png" productName="Varsity mobile" productDescription="An easy to grasp, collection of stock market lessons with in-depth coverage and illustrations. Content is broken down into bite-size cards to help you learn on the go." googlePlay="#" appStore="#" />
-
-        <h1 className='container fs-4 text-center text-muted mb-5 pb-5'>Want to know more about our technology stack? Check out the <a href='#' target='_blank'>Zerodha.tech</a> blog.</h1>
-
-        <Universe />
-
-        </>
-    );
+export default function ProductPage() {
+  return <>
+    <section className="page-title tint"><div className="wrap">
+      <span className="eyebrow">Products</span>
+      <h1>Explore the trading platform</h1>
+      <p>Try the TradeNox paper trading dashboard, then explore the independent Zerodha products that inspired this project.</p>
+      <a className="button" href={dashboard + "/?demo=1"}>Try TradeNox →</a>
+    </div></section>
+    <div className="wrap">
+      {products.map(([title, image, description, url]) =>
+        <section className="split product section" key={title}>
+          <img alt={title + " preview"} src={"/media/" + image} loading="lazy" />
+          <div><h2>{title}</h2><p>{description}</p><a href={url}>Visit {title} ↗</a></div>
+        </section>)}
+    </div>
+    <Universe />
+    <OpenAccount />
+  </>;
 }
-
-export default ProductPage;
