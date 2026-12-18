@@ -1,42 +1,35 @@
-import React from "react";
+import { useState } from "react";
 
-function Brokerage() {
-  return (
-    <div className="container mb-5 pb-5">
-      <div className="row mt-5 ">
-        <div className="col-lg-8 px-5">
-          <h1 className="text-center fs-4 mb-4" style={{color:"#689CDB"}}>Brokerage calculator</h1>
-          <ul className="text-muted lh-lg ">
-            <li>
-              Call & Trade and RMS auto-squareoff: Additional charges of ₹50 +
-              GST per order.
-            </li>
-            <li>Digital contract notes will be sent via e-mail.</li>
-            <li>
-              Physical copies of contract notes, if required, shall be charged
-              20 per contract note. Courier charges apply.
-            </li>
-            <li>
-              For NRI account (non-PIS), 0.5% or ₹100 per executed order for
-              equity (whichever is lower).
-            </li>
-            <li>
-              For NRI account (PIS), 0.5% or ₹200 per executed order for equity
-              (whichever is lower).
-            </li>
-            <li>
-              If the account is in debit balance, any order placed will be
-              charged 240 per executed order instead of 220 per executed order.
-            </li>
-          </ul>
-        </div>
+const rupees = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR" });
 
-        <div className="col-lg-4 px-5" style={{color:"#689CDB"}}>
-          <h1 className="text-center fs-4 mb-4">List of charges</h1>
-        </div>
-      </div>
+export default function Brokerage() {
+  const [qty, setQty] = useState("10");
+  const [price, setPrice] = useState("500");
+  const [delivery, setDelivery] = useState(false);
+  const paise = Math.round(Number(price) * 100);
+  const total = Number(qty) * paise;
+  const valid = Number.isSafeInteger(Number(qty)) && Number(qty) > 0 &&
+    paise > 0 && paise / 100 === Number(price) && Number.isSafeInteger(total);
+  const fee = delivery ? 0 : Math.min(2000, Math.round(total * 0.0003));
+
+  return <section className="wrap split section">
+    <div>
+      <h2>Brokerage calculator</h2>
+      <p>This example uses ₹0 for delivery orders. For intraday orders, it uses 0.03% of order value, capped at ₹20.</p>
+      <p>These illustrative rates exclude taxes and other costs. They do not affect your simulation.</p>
     </div>
-  );
+    <div className="calculator">
+      <label>Example order type
+        <select value={delivery ? "delivery" : "intraday"} onChange={(e) => setDelivery(e.target.value === "delivery")}>
+          <option value="intraday">Intraday</option><option value="delivery">Delivery</option>
+        </select>
+      </label>
+      <label>Quantity<input type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} /></label>
+      <label>Price per share (₹)<input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} /></label>
+      <div role="status">{valid ? <>
+        <p>Order value <strong>{rupees.format(total / 100)}</strong></p>
+        <p>Example fee <strong>{rupees.format(fee / 100)}</strong></p>
+      </> : "Enter a positive whole quantity and a price with up to two decimals."}</div>
+    </div>
+  </section>;
 }
-
-export default Brokerage;
