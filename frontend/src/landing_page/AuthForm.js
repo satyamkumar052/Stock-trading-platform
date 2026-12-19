@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import axios from "axios";
 import { api, sessionUrl, dashboard } from "../config";
 
-export default function AuthForm({ signup = false }) {
+export default function AuthForm({ signup = false, backendReady }) {
   const [params] = useSearchParams();
   const [error, setError] = useState(params.has("expired") ? "Your sign-in link expired. Please try again." : "");
   const [busy, setBusy] = useState(false);
@@ -23,7 +23,7 @@ export default function AuthForm({ signup = false }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !backendReady) return;
     const body = Object.fromEntries(new FormData(event.currentTarget));
     body.email = body.email.trim();
     if (signup && !body.username.trim()) {
@@ -70,7 +70,7 @@ export default function AuthForm({ signup = false }) {
           {signup && <small>Use at least 8 characters and a unique password.</small>}
         </div>
         {error && <p role="alert">{error}</p>}
-        <button disabled={busy} className="button">{busy ? "Please wait…" : title}</button>
+        <button disabled={busy || !backendReady} className="button">{busy ? "Please wait…" : title}</button>
       </form>
       <form hidden ref={exchange} action={sessionUrl} method="post"><input type="hidden" name="code" /></form>
       <p>{signup ? "Already registered? " : "New to TradeNox? "}

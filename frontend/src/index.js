@@ -12,24 +12,34 @@ import Footer from "./landing_page/Footer";
 import PageNotFound from "./landing_page/PageNotFound";
 import AuthForm from "./landing_page/AuthForm";
 import Home from "./landing_page/Home";
+import BackendStatus, { useBackendStatus } from "./BackendStatus";
+import { api } from "./config";
 
-createRoot(document.getElementById("root")).render(
-  <BrowserRouter>
+function Platform() {
+  const backend = useBackendStatus(api.replace(/\/$/, "") + "/");
+  const backendReady = backend.status === "ready";
+
+  return <>
     <ScrollToTop />
     <Navbar />
     <main id="main">
+      <BackendStatus {...backend} />
       <Routes>
         <Route path="/" element={<Homepage />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/product" element={<ProductPage />} />
         <Route path="/pricing" element={<PricingPage />} />
         <Route path="/support" element={<SupportPage />} />
-        <Route path="/signup" element={<AuthForm key="signup" signup />} />
-        <Route path="/login" element={<AuthForm key="login" />} />
+        <Route path="/signup" element={<AuthForm key="signup" signup backendReady={backendReady} />} />
+        <Route path="/login" element={<AuthForm key="login" backendReady={backendReady} />} />
         <Route path="/home" element={<Home />} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </main>
     <Footer />
-  </BrowserRouter>
+  </>;
+}
+
+createRoot(document.getElementById("root")).render(
+  <BrowserRouter><Platform /></BrowserRouter>
 );

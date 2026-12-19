@@ -24,7 +24,7 @@ test("menu opens and collapses after navigation and Escape", () => {
 
 test("login failure keeps the entered email and supports retries", async () => {
   axios.post.mockRejectedValueOnce({ response: { data: { message: "Try again." } } });
-  render(<MemoryRouter><AuthForm /></MemoryRouter>);
+  render(<MemoryRouter><AuthForm backendReady /></MemoryRouter>);
   const email = screen.getByLabelText("Email");
   fireEvent.change(email, { target: { value: "user@example.com" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test input" } });
@@ -37,7 +37,7 @@ test("login failure keeps the entered email and supports retries", async () => {
 test("signup posts a code to the dashboard without sending account details in the redirect", async () => {
   const submit = jest.spyOn(HTMLFormElement.prototype, "submit").mockImplementation(() => {});
   axios.post.mockResolvedValueOnce({ data: { success: true, code: "only-once" } });
-  render(<MemoryRouter><AuthForm signup /></MemoryRouter>);
+  render(<MemoryRouter><AuthForm signup backendReady /></MemoryRouter>);
   fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Guest" } });
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "user@example.org" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "test input" } });

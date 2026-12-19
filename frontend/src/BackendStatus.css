@@ -1,0 +1,37 @@
+.backend-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+  width: min(calc(100% - 2rem), 700px);
+  margin: .85rem auto;
+  padding: .65rem .85rem;
+  border: 1px solid #d3a757;
+  border-radius: .65rem;
+  background: #fff7e5;
+  color: #724316;
+  text-align: left;
+  font-size: .875rem;
+}
+.backend-status[role="status"]::before {
+  content: "";
+  flex: 0 0 .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #a86214;
+}
+.backend-status button {
+  color: inherit;
+  background: transparent;
+  border: 0;
+  padding: .2rem .35rem;
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .backend-status[role="status"]::before {
+    animation: backend-status-pulse 1.5s ease-in-out infinite alternate;
+  }
+  @keyframes backend-status-pulse {
+    to { opacity: .38; }
+  }
+}
